@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed the buy button staying grey with "Buying works in the hideout" while you were in the hideout.
+
 ## 1.1.0
 
 - Now works on 5.0. On 4.1, keep using 1.0.3.

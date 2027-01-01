@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace CultistCircle.Client;
 
-[BepInPlugin("com.zezinho.cultistcircleplanner", "zezinho-CultistCirclePlanner", "1.1.0")]
+[BepInPlugin("com.zezinho.cultistcircleplanner", "zezinho-CultistCirclePlanner", "1.1.1")]
 [BepInDependency("com.sptushonka.core")]
 public class Plugin : BasePlugin
 {
@@ -89,9 +89,10 @@ internal sealed partial class CircleWindow
 
     private string T(string en, string pt) => PT ? pt : en;
 
-    private static Player? RaidPlayer => Singleton<GameWorld>.Instantiated && Singleton<GameWorld>.Instance is { } world && world is not HideoutGameWorld ? world.MainPlayer : null;
+    private static Player? RaidPlayer => Singleton<GameWorld>.Instantiated && Singleton<GameWorld>.Instance is { } world && world.TryCast<HideoutGameWorld>() is null ? world.MainPlayer : null;
 
-    private static bool InRaid => RaidPlayer != null;
+    // The hideout screen wins: it is never open in a raid, while the world can look like a raid's depending on other mods
+    private bool InRaid => !InHideout && RaidPlayer != null;
 
     private bool InHideout => _overlay != null && _overlay.isActiveAndEnabled;
 
