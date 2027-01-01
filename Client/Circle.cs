@@ -6,55 +6,57 @@ using Comfort.Common;
 using EFT;
 using EFT.Hideout;
 using EFT.InventoryLogic;
-using Newtonsoft.Json;
-using SPT.Common.Http;
-using SPT.Reflection.Utils;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using SPTushonka.Common.Http;
+using SPTushonka.Reflection.Il2Cpp;
+using SPTushonka.Reflection.Utils;
 using UnityEngine;
 
 namespace CultistCircle.Client;
 
 public class CircleTier
 {
-    [JsonProperty("min")] public int Min;
-    [JsonProperty("max")] public int Max;
-    [JsonProperty("seconds")] public int Seconds;
-    [JsonProperty("chance")] public double Chance;
+    [JsonPropertyName("min")] public int Min;
+    [JsonPropertyName("max")] public int Max;
+    [JsonPropertyName("seconds")] public int Seconds;
+    [JsonPropertyName("chance")] public double Chance;
 }
 
 public class CircleItem
 {
-    [JsonProperty("tpl")] public string Tpl = "";
-    [JsonProperty("count")] public int Count;
-    [JsonProperty("have")] public int Have;
-    [JsonProperty("source")] public string Source = "";
-    [JsonProperty("rub")] public long Rub;
-    [JsonProperty("handbook")] public long Handbook;
+    [JsonPropertyName("tpl")] public string Tpl = "";
+    [JsonPropertyName("count")] public int Count;
+    [JsonPropertyName("have")] public int Have;
+    [JsonPropertyName("source")] public string Source = "";
+    [JsonPropertyName("rub")] public long Rub;
+    [JsonPropertyName("handbook")] public long Handbook;
 }
 
 public class CircleSolution
 {
-    [JsonProperty("items")] public List<CircleItem> Items = new();
-    [JsonProperty("value")] public long Value;
-    [JsonProperty("cost")] public long Cost;
-    [JsonProperty("needed")] public long Needed;
-    [JsonProperty("chances")] public List<double> Chances = new();
-    [JsonProperty("bonusChance")] public double BonusChance;
-    [JsonProperty("buy")] public PlanResponse? Buy;
+    [JsonPropertyName("items")] public List<CircleItem> Items = new();
+    [JsonPropertyName("value")] public long Value;
+    [JsonPropertyName("cost")] public long Cost;
+    [JsonPropertyName("needed")] public long Needed;
+    [JsonPropertyName("chances")] public List<double> Chances = new();
+    [JsonPropertyName("bonusChance")] public double BonusChance;
+    [JsonPropertyName("buy")] public PlanResponse? Buy;
 }
 
 public class CircleRecipe
 {
-    [JsonProperty("id")] public int Id;
-    [JsonProperty("inputs")] public List<CircleItem> Inputs = new();
-    [JsonProperty("rewards")] public List<string> Rewards = new();
-    [JsonProperty("seconds")] public int Seconds;
-    [JsonProperty("repeatable")] public bool Repeatable;
-    [JsonProperty("done")] public bool Done;
-    [JsonProperty("ready")] public bool Ready;
-    [JsonProperty("variants")] public int Variants;
-    [JsonProperty("cost")] public long Cost = -1;
-    [JsonProperty("value")] public long Value = -1;
-    [JsonProperty("inputsWorth")] public long InputsWorth = -1;
+    [JsonPropertyName("id")] public int Id;
+    [JsonPropertyName("inputs")] public List<CircleItem> Inputs = new();
+    [JsonPropertyName("rewards")] public List<string> Rewards = new();
+    [JsonPropertyName("seconds")] public int Seconds;
+    [JsonPropertyName("repeatable")] public bool Repeatable;
+    [JsonPropertyName("done")] public bool Done;
+    [JsonPropertyName("ready")] public bool Ready;
+    [JsonPropertyName("variants")] public int Variants;
+    [JsonPropertyName("cost")] public long Cost = -1;
+    [JsonPropertyName("value")] public long Value = -1;
+    [JsonPropertyName("inputsWorth")] public long InputsWorth = -1;
 
     // Something to pick: inputs to buy, or inputs already in the stash
     public bool Buyable => !Done && (Cost > 0 || Ready);
@@ -63,41 +65,41 @@ public class CircleRecipe
 
 public class CircleRitual
 {
-    [JsonProperty("startedAt")] public long StartedAt;
-    [JsonProperty("seconds")] public int Seconds;
-    [JsonProperty("endsIn")] public long EndsIn;
-    [JsonProperty("rolled")] public long Rolled;
-    [JsonProperty("baseValue")] public long BaseValue;
-    [JsonProperty("multiplier")] public double Multiplier;
-    [JsonProperty("skill")] public double Skill;
-    [JsonProperty("kind")] public string Kind = "tier";
-    [JsonProperty("tierIndex")] public int TierIndex = -1;
-    [JsonProperty("sacrificed")] public List<CircleItem> Sacrificed = new();
-    [JsonProperty("rewards")] public List<CircleItem> Rewards = new();
-    [JsonProperty("rewardsHidden")] public bool RewardsHidden;
-    [JsonProperty("cost")] public long Cost;
-    [JsonProperty("value")] public long Value;
+    [JsonPropertyName("startedAt")] public long StartedAt;
+    [JsonPropertyName("seconds")] public int Seconds;
+    [JsonPropertyName("endsIn")] public long EndsIn;
+    [JsonPropertyName("rolled")] public long Rolled;
+    [JsonPropertyName("baseValue")] public long BaseValue;
+    [JsonPropertyName("multiplier")] public double Multiplier;
+    [JsonPropertyName("skill")] public double Skill;
+    [JsonPropertyName("kind")] public string Kind = "tier";
+    [JsonPropertyName("tierIndex")] public int TierIndex = -1;
+    [JsonPropertyName("sacrificed")] public List<CircleItem> Sacrificed = new();
+    [JsonPropertyName("rewards")] public List<CircleItem> Rewards = new();
+    [JsonPropertyName("rewardsHidden")] public bool RewardsHidden;
+    [JsonPropertyName("cost")] public long Cost;
+    [JsonPropertyName("value")] public long Value;
 }
 
 public class CircleResponse
 {
-    [JsonProperty("error")] public string? Error;
-    [JsonProperty("aim")] public int Aim;
-    [JsonProperty("maxItems")] public int MaxItems;
-    [JsonProperty("tiers")] public List<CircleTier> Tiers = new();
-    [JsonProperty("bonusSeconds")] public int BonusSeconds;
-    [JsonProperty("bonusChance")] public double BonusChance;
-    [JsonProperty("bonusPool")] public List<string> BonusPool = new();
-    [JsonProperty("ritual")] public long Ritual = -1;
-    [JsonProperty("alternatives")] public List<CircleSolution> Alternatives = new();
-    [JsonProperty("recipes")] public List<CircleRecipe>? Recipes;
-    [JsonProperty("buy")] public PlanResponse? Buy;
-    [JsonProperty("rituals")] public List<CircleRitual>? Rituals;
-    [JsonProperty("excluded")] public List<string>? Excluded;
-    [JsonProperty("excludedCategories")] public List<string>? ExcludedCategories;
+    [JsonPropertyName("error")] public string? Error;
+    [JsonPropertyName("aim")] public int Aim;
+    [JsonPropertyName("maxItems")] public int MaxItems;
+    [JsonPropertyName("tiers")] public List<CircleTier> Tiers = new();
+    [JsonPropertyName("bonusSeconds")] public int BonusSeconds;
+    [JsonPropertyName("bonusChance")] public double BonusChance;
+    [JsonPropertyName("bonusPool")] public List<string> BonusPool = new();
+    [JsonPropertyName("ritual")] public long Ritual = -1;
+    [JsonPropertyName("alternatives")] public List<CircleSolution> Alternatives = new();
+    [JsonPropertyName("recipes")] public List<CircleRecipe>? Recipes;
+    [JsonPropertyName("buy")] public PlanResponse? Buy;
+    [JsonPropertyName("rituals")] public List<CircleRitual>? Rituals;
+    [JsonPropertyName("excluded")] public List<string>? Excluded;
+    [JsonPropertyName("excludedCategories")] public List<string>? ExcludedCategories;
 }
 
-public partial class Plugin
+internal sealed partial class CircleWindow
 {
     private static readonly double[] Safeties = { 0.95, 0.8, 0.5 };
 
@@ -133,11 +135,11 @@ public partial class Plugin
     {
         if (_aimCfg != null) return;
         var hidden = new ConfigurationManagerAttributes { Browsable = false };
-        _aimCfg = Config.Bind("State", "Circle aim", -1, new ConfigDescription("Time tier last picked in the Cultist Circle window", null, hidden));
-        _safetyCfg = Config.Bind("State", "Circle safety", 1, new ConfigDescription("Safety last picked in the Cultist Circle window", null, hidden));
-        _stashCfg = Config.Bind("State", "Circle use stash", false, new ConfigDescription("Use junk from the stash in the Cultist Circle window", null, hidden));
-        _safeCfg = Config.Bind("State", "Circle safe offers", true, new ConfigDescription("Ignore flea items with few offers", null, hidden));
-        _boughtCfg = Config.Bind("State", "Circle bought", "", new ConfigDescription("Items bought for the next ritual", null, hidden));
+        _aimCfg = _config.Bind("State", "Circle aim", -1, new ConfigDescription("Time tier last picked in the Cultist Circle window", null, hidden));
+        _safetyCfg = _config.Bind("State", "Circle safety", 1, new ConfigDescription("Safety last picked in the Cultist Circle window", null, hidden));
+        _stashCfg = _config.Bind("State", "Circle use stash", false, new ConfigDescription("Use junk from the stash in the Cultist Circle window", null, hidden));
+        _safeCfg = _config.Bind("State", "Circle safe offers", true, new ConfigDescription("Ignore flea items with few offers", null, hidden));
+        _boughtCfg = _config.Bind("State", "Circle bought", "", new ConfigDescription("Items bought for the next ritual", null, hidden));
         _aim = _aimCfg.Value;
         _safety = Mathf.Clamp(_safetyCfg.Value, 0, 2);
         _useStash = _stashCfg.Value;
@@ -177,7 +179,7 @@ public partial class Plugin
         }
         catch (Exception ex)
         {
-            Log.LogError(ex);
+            Plugin.LogSource.LogError(ex);
         }
 
         CircleRefresh();
@@ -185,8 +187,8 @@ public partial class Plugin
 
     private static async System.Threading.Tasks.Task<CircleResponse?> CirclePost(object body)
     {
-        var json = await RequestHandler.PostJsonAsync("/cultistcircle/circle", JsonConvert.SerializeObject(body));
-        return JsonConvert.DeserializeObject<CircleResponse>(json);
+        var json = await RequestHandler.PostJsonAsync("/cultistcircle/circle", JsonSerializer.Serialize(body));
+        return JsonSerializer.Deserialize<CircleResponse>(json, JsonOptions);
     }
 
     private async void CircleRefresh()
@@ -213,7 +215,7 @@ public partial class Plugin
         catch (Exception ex)
         {
             _ccStatus = T("Could not reach the server", "Sem resposta do servidor");
-            Log.LogError(ex);
+            Plugin.LogSource.LogError(ex);
         }
         finally
         {
@@ -230,7 +232,7 @@ public partial class Plugin
         }
         catch (Exception ex)
         {
-            Log.LogError(ex);
+            Plugin.LogSource.LogError(ex);
         }
 
         _ccBusy = false;
@@ -272,7 +274,7 @@ public partial class Plugin
                 if (!result.Succeed)
                 {
                     await System.Threading.Tasks.Task.Delay(1500);
-                    if (StashCount(session, tpl) >= before + buy.Purchases[i].Count) result = new OkResult();
+                    if (StashCount(session, tpl) >= before + buy.Purchases[i].Count) result = new OpResult(true, "");
                 }
 
                 if (result.Succeed)
@@ -299,7 +301,7 @@ public partial class Plugin
         catch (Exception ex)
         {
             _ccStatus = ex.Message;
-            Log.LogError(ex);
+            Plugin.LogSource.LogError(ex);
         }
         finally
         {
@@ -311,14 +313,6 @@ public partial class Plugin
 
     private static int StashCount(ClientBackendSession session, string tpl) =>
         session.Profile?.Inventory?.Stash?.GetNotMergedItems().Where(i => i.TemplateId.ToString() == tpl).Sum(i => i.StackObjectsCount) ?? 0;
-
-    private sealed class OkResult : IResult
-    {
-        public string Error => "";
-        public bool Succeed => true;
-        public bool Failed => false;
-        public int ErrorCode => 0;
-    }
 
     // Moves items from the stash into the circle the way the game's own quick-move does: the grid's filter and size still apply
     private async void CirclePlace(List<(string tpl, int count)>? wanted = null)
@@ -343,7 +337,7 @@ public partial class Plugin
             {
                 for (int n = 0; n < count; n++)
                 {
-                    var candidates = inventory.Stash.GetNotMergedItems().Where(i => i.TemplateId.ToString() == tpl && i.StackObjectsCount >= 1 && i.Parent?.Container?.ParentItem != circle).ToList();
+                    var candidates = inventory.Stash.GetNotMergedItems().Where(i => i.TemplateId.ToString() == tpl && i.StackObjectsCount >= 1 && i.Parent?.Container?.ParentItem?.Id != circle.Id).ToList();
                     // A bought item is not found in raid; keep found-in-raid copies for what needs them
                     var item = candidates.FirstOrDefault(i => !i.SpawnedInSession && i.StackObjectsCount == 1) ?? candidates.FirstOrDefault(i => i.StackObjectsCount == 1);
                     if (item == null)
@@ -352,7 +346,7 @@ public partial class Plugin
                         break;
                     }
 
-                    var op = ItemManipulator.QuickFindAppropriatePlace(item, controller, new[] { circle }, ItemManipulator.EMoveItemOrder.MoveToAnotherSide | ItemManipulator.EMoveItemOrder.IgnoreItemParent, simulate: true);
+                    var op = ItemManipulator.QuickFindAppropriatePlace(item, controller, circle.AsIl2CppEnumerable(), ItemManipulator.EMoveItemOrder.MoveToAnotherSide | ItemManipulator.EMoveItemOrder.IgnoreItemParent, simulate: true);
                     if (op.Failed || !controller.CanExecute(op.Value))
                     {
                         problems.Add(T($"{Name(tpl)} does not fit", $"{Name(tpl)} não cabe"));
@@ -372,7 +366,7 @@ public partial class Plugin
         catch (Exception ex)
         {
             problems.Add(ex.Message);
-            Log.LogError(ex);
+            Plugin.LogSource.LogError(ex);
         }
         finally
         {

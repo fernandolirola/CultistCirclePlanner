@@ -1,20 +1,60 @@
 using System;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
+using KeyboardShortcut = BepInEx.Unity.IL2CPP.Configuration.KeyboardShortcut;
 using Comfort.Common;
 using EFT;
 using EFT.Hideout;
-using HarmonyLib;
 using UnityEngine;
 
 namespace CultistCircle.Client;
 
 [BepInPlugin("com.zezinho.cultistcircleplanner", "zezinho-CultistCirclePlanner", "1.0.3")]
-public partial class Plugin : BaseUnityPlugin
+[BepInDependency("com.sptushonka.core")]
+public class Plugin : BasePlugin
 {
-    internal static ManualLogSource Log = null!;
+    internal static ManualLogSource LogSource = null!;
+
+    public override void Load()
+    {
+        LogSource = Log;
+        try
+        {
+            new ScrollPatch().Enable();
+        }
+        catch (Exception ex)
+        {
+            Log.LogWarning($"The hideout may zoom while the window scrolls: {ex.Message}");
+        }
+
+        Ticker.Window = new CircleWindow(Config);
+        AddComponent<Ticker>();
+    }
+}
+
+/// <summary>Unity calls this one every frame; the window itself is an ordinary class.</summary>
+public class Ticker : MonoBehaviour
+{
+    internal static CircleWindow? Window;
+
+    public Ticker(IntPtr pointer) : base(pointer)
+    {
+    }
+
+    public void Update() => Window?.Update();
+
+    public void OnGUI() => Window?.OnGUI();
+}
+
+internal sealed partial class CircleWindow
+{
+    private static readonly JsonSerializerOptions JsonOptions = new() { IncludeFields = true, NumberHandling = JsonNumberHandling.AllowReadingFromString };
+    private readonly GUI.WindowFunction _draw;
 
     private const float W = 760, H = 820, Pad = 20;
 
@@ -33,18 +73,16 @@ public partial class Plugin : BaseUnityPlugin
     private Ui _ui = null!;
     private string _tooltip = "";
 
-    public Plugin()
-    {
-        _toolbar = new ToolbarButton("CultistCircleButton", CircleUnlocked);
-    }
+    private readonly ConfigFile _config;
 
-    private void Awake()
+    public CircleWindow(ConfigFile config)
     {
-        Log = Logger;
-        _portuguese = Config.Bind("General", "Portuguese", false, "Show the window in Portuguese");
-        _hotkey = Config.Bind("General", "Open key", new KeyboardShortcut(KeyCode.None), "Opens the Cultist Circle window in the hideout (none by default: use the circle button in the left toolbar)");
-        _scale = Config.Bind("General", "Window scale %", 100, new ConfigDescription("Size of the window. Ctrl + mouse wheel over the window changes it too", new AcceptableValueRange<int>(70, 140)));
-        new Harmony("com.zezinho.cultistcircleplanner").PatchAll(typeof(ScrollPatch));
+        _config = config;
+        _toolbar = new ToolbarButton("CultistCircleButton", CircleUnlocked);
+        _portuguese = config.Bind("General", "Portuguese", false, "Show the window in Portuguese");
+        _hotkey = config.Bind("General", "Open key", new KeyboardShortcut(KeyCode.None), "Opens the Cultist Circle window in the hideout (none by default: use the circle button in the left toolbar)");
+        _scale = config.Bind("General", "Window scale %", 100, new ConfigDescription("Size of the window. Ctrl + mouse wheel over the window changes it too", new AcceptableValueRange<int>(70, 140)));
+        _draw = new Action<int>(DrawWindow);
     }
 
     private bool PT => _portuguese.Value;
@@ -61,13 +99,13 @@ public partial class Plugin : BaseUnityPlugin
     private static bool CircleUnlocked() =>
         Singleton<HideoutRepresentation>.Instantiated && Singleton<HideoutRepresentation>.Instance.AreaDatas.Any(a => a.Template.Type == EAreaType.CircleOfCultists && a.CurrentLevel >= 1);
 
-    private void Update()
+    public void Update()
     {
         // Scene-wide searches stutter on big raid maps, and the hideout screens do not exist there
         if (Time.unscaledTime >= _nextLookup)
         {
             _nextLookup = Time.unscaledTime + 1f;
-            if (!InRaid && _overlay == null) _overlay = FindObjectOfType<HideoutScreenOverlay>(true);
+            if (!InRaid && _overlay == null) _overlay = UnityEngine.Object.FindObjectOfType<HideoutScreenOverlay>(true);
         }
 
         if (_open && (!InHideout || !CircleUnlocked()))
@@ -106,7 +144,7 @@ public partial class Plugin : BaseUnityPlugin
         CircleOpen();
     }
 
-    private void OnGUI()
+    public void OnGUI()
     {
         if (!_open || !InHideout)
         {
@@ -133,7 +171,7 @@ public partial class Plugin : BaseUnityPlugin
 
         if (_open)
         {
-            _window = GUI.Window(0x5A5B, _window, DrawWindow, GUIContent.none, _ui.Plain);
+            _window = GUI.Window(0x5A5B, _window, _draw, GUIContent.none, _ui.Plain);
         }
 
         GUI.matrix = matrix;

@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Comfort.Common;
 using EFT;
-using Newtonsoft.Json.Linq;
-using SPT.Reflection.Utils;
+using SPTushonka.Reflection.Il2Cpp;
+using SPTushonka.Reflection.Utils;
 
 namespace CultistCircle.Client;
 
-public partial class Plugin
+internal sealed partial class CircleWindow
 {
     private static readonly HashSet<string> MoneyTpls = new() { "5449016a4bdc2d6f028b456f", "5696686a4bdc2da3298b456a", "569668774bdc2da2298b4568", "5d235b4d86f7742e017bc88a" };
 
@@ -25,24 +26,20 @@ public partial class Plugin
         return BuyFail.Other;
     }
 
-    private static async Task<IResult> Send(ClientBackendSession session, JObject op)
+    private static async Task<OpResult> Send(ClientBackendSession session, JsonElement op)
     {
         // Continuing inside the game's callback would queue the next purchase before the game finishes
         // handling this one, and a warning there clears its queue, losing that purchase
-        var source = new TaskCompletionSource<IResult>(TaskCreationOptions.RunContinuationsAsynchronously);
-        session.SendOperationRightNow(op, result => source.TrySetResult(result));
+        var source = new TaskCompletionSource<OpResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        // The game serializes the operation with its own Json library, so it gets one of that library's objects
+        Callback done = new Action<IResult>(result => source.TrySetResult(new OpResult(result.Succeed, result.Error)));
+        session.SendOperationRightNow(Newtonsoft.Json.Linq.JObject.Parse(op.GetRawText()), done);
         var finished = await Task.WhenAny(source.Task, Task.Delay(20000));
         await Task.Yield();
-        return finished == source.Task ? source.Task.Result : new FailedResult("Timed out");
+        return finished == source.Task ? source.Task.Result : new OpResult(false, "Timed out");
     }
 
-    private sealed class FailedResult(string error) : IResult
-    {
-        public string Error => error;
-        public bool Succeed => false;
-        public bool Failed => true;
-        public int ErrorCode => 0;
-    }
+    private sealed record OpResult(bool Succeed, string? Error);
 
     private static IEnumerable<(string currency, long missing)> Shortfall(PlanResponse plan) =>
         // Dollars and euros bought in the same run count as money on hand

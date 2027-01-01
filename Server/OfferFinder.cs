@@ -26,6 +26,7 @@ public sealed class OfferFinder(
     TraderAssortHelper traderAssortHelper,
     TraderPurchasePersisterService purchasePersister,
     RagfairOfferService ragfairOfferService,
+    RagfairLevelService ragfairLevels,
     HandbookHelper handbookHelper,
     PaymentHelper paymentHelper,
     ISptLogger<OfferFinder> logger)
@@ -136,6 +137,12 @@ public sealed class OfferFinder(
         market.Flea ??= ragfairOfferService.GetOffers().Where(o => o.Items is [_]).ToLookup(o => o.Items![0].Template);
         foreach (var offer in market.Flea[tpl])
         {
+            // The game locks some items on the flea until a higher level, and the server refuses to sell them before it
+            if (!offer.IsTraderOffer() && ragfairLevels.IsLocked(offer.Items!, pmc.Info?.Level ?? 0, out _))
+            {
+                continue;
+            }
+
             if (offer.Items is not [{ } item] || item.Template != tpl || offer.SellInOnePiece == true || offer.Locked == true
                 || offer.User.Id == pmc.Id || offer.Quantity <= 0
                 || offer.Requirements?.ToList() is not [{ } pay] || !paymentHelper.IsMoneyTpl(pay.TemplateId))

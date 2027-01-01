@@ -1,20 +1,20 @@
 using System.Collections.Generic;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace CultistCircle.Client;
 
 public class PlanResponse
 {
-    [JsonProperty("purchases")] public List<Purchase> Purchases = new();
-    [JsonProperty("cost")] public Dictionary<string, long> Cost = new();
-    [JsonProperty("money")] public Dictionary<string, long> Money = new();
-    [JsonProperty("totalRub")] public long TotalRub;
-    [JsonProperty("operations")] public List<JObject> Operations = new();
+    [JsonPropertyName("purchases")] public List<Purchase> Purchases = new();
+    [JsonPropertyName("cost")] public Dictionary<string, long> Cost = new();
+    [JsonPropertyName("money")] public Dictionary<string, long> Money = new();
+    [JsonPropertyName("totalRub")] public long TotalRub;
+    [JsonPropertyName("operations")] public List<JsonElement> Operations = new();
 }
 
 public class Purchase
 {
-    [JsonProperty("tpl")] public string Tpl = "";
-    [JsonProperty("count")] public int Count;
+    [JsonPropertyName("tpl")] public string Tpl = "";
+    [JsonPropertyName("count")] public int Count;
 }
