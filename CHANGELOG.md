@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Now works on 5.0. On 4.1, keep using 1.0.3.
+
 ## 1.0.3
 
 - Fixed bought items losing their "bought" mark when you closed the window or restarted the game. They now stay marked until the ritual starts.

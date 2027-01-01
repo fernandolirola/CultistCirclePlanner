@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace CultistCircle.Client;
 
-[BepInPlugin("com.zezinho.cultistcircleplanner", "zezinho-CultistCirclePlanner", "1.0.3")]
+[BepInPlugin("com.zezinho.cultistcircleplanner", "zezinho-CultistCirclePlanner", "1.1.0")]
 [BepInDependency("com.sptushonka.core")]
 public class Plugin : BasePlugin
 {

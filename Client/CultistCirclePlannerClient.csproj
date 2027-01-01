@@ -6,7 +6,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>zezinho.CultistCirclePlanner</AssemblyName>
     <RootNamespace>CultistCircle.Client</RootNamespace>
-    <Version>1.0.3</Version>
+    <Version>1.1.0</Version>
     <GenerateDependencyFile>false</GenerateDependencyFile>
   </PropertyGroup>
 
